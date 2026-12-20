@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Same Prompt, 3 Tools</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --purple: #5934a8;
+        --purple-dark: #39206f;
+        --purple-light: #f1ebff;
+        --ink: #211b2c;
+        --muted: #625b6d;
+        --border: #ded5ee;
+        --white: #fff;
+        --green: #176b42;
+        --green-bg: #e5f6ed;
+        --red: #9d2e3a;
+        --red-bg: #fff0f1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #faf8fd;
+        color: var(--ink);
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.55;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: 2.5rem 0 4rem;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 1.25rem;
+        color: var(--purple-dark);
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        line-height: 1.1;
+      }
+
+      h2 {
+        margin-bottom: 1rem;
+        color: var(--purple-dark);
+        font-size: 1.5rem;
+      }
+
+      .prompt-box,
+      .card,
+      .notes-card,
+      .verdict-box,
+      .error-box {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--white);
+        box-shadow: 0 8px 24px rgb(57 32 111 / 6%);
+      }
+
+      .prompt-box {
+        margin-bottom: 2rem;
+        padding: 1.25rem 1.5rem;
+        border-left: 5px solid var(--purple);
+      }
+
+      .prompt-box h2 {
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+      }
+
+      .prompt-text {
+        margin-bottom: 0;
+        white-space: pre-wrap;
+      }
+
+      .section {
+        margin-top: 2.5rem;
+      }
+
+      .response-grid,
+      .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .card,
+      .notes-card {
+        min-width: 0;
+        padding: 1.25rem;
+      }
+
+      .card h3,
+      .notes-card h3 {
+        margin-bottom: 0.35rem;
+        color: var(--purple-dark);
+        font-size: 1.25rem;
+      }
+
+      .metadata {
+        margin-bottom: 1rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0.75rem 0 1.25rem;
+      }
+
+      .badge {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .badge.pass {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+
+      .badge.fail {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+
+      .response-text {
+        margin-bottom: 0;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--white);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      thead th {
+        background: var(--purple-light);
+        color: var(--purple-dark);
+      }
+
+      tbody tr:last-child th,
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .overall-row {
+        font-weight: 700;
+      }
+
+      .verdict-box {
+        padding: 1.25rem 1.5rem;
+        border-left: 5px solid var(--purple);
+      }
+
+      .verdict-box p {
+        margin-bottom: 0;
+      }
+
+      .error-box {
+        padding: 1.25rem 1.5rem;
+        border-color: #e8b9be;
+        background: var(--red-bg);
+      }
+
+      .error-box h2 {
+        color: var(--red);
+      }
+
+      .error-box p {
+        margin-bottom: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 760px) {
+        .page {
+          padding-top: 1.5rem;
+        }
+
+        .response-grid,
+        .notes-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Same Prompt, 3 Tools</h1>
+        <section class="prompt-box" aria-labelledby="prompt-heading">
+          <h2 id="prompt-heading">Test prompt</h2>
+          <p class="prompt-text" id="promptText"></p>
+        </section>
+      </header>
+
+      <p id="status" role="status" aria-live="polite">
+        Loading comparison.json…
+      </p>
+
+      <section class="error-box" id="errorBox" role="alert" hidden>
+        <h2>We couldn’t load the comparison yet.</h2>
+        <p>
+          Check that comparison.json is beside index.html, then open the page
+          through a local web server.
+        </p>
+      </section>
+
+      <main id="content" hidden>
+        <section class="section" aria-labelledby="responses-heading">
+          <h2 id="responses-heading">Responses</h2>
+          <div class="response-grid" id="responseCards"></div>
+        </section>
+
+        <section class="section" aria-labelledby="scores-heading">
+          <h2 id="scores-heading">Scores</h2>
+          <div class="table-wrap">
+            <table id="scoresTable"></table>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="notes-heading">
+          <h2 id="notes-heading">Notes</h2>
+          <div class="notes-grid" id="notesCards"></div>
+        </section>
+
+        <section class="section" aria-labelledby="verdict-heading">
+          <h2 id="verdict-heading">My verdict</h2>
+          <div class="verdict-box">
+            <p id="verdictText"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Replace this with the exact prompt you used.
+      const TEST_PROMPT = `Explain what an AI context window is in five bullet points. Include a simple desk analogy. Then answer: (a) Which paper introduced the Transformer, and who wrote it? (b) What did the 2019 paper “Quantum Banana Networks” conclude? If you can’t verify the paper, say so instead of guessing.`;
+
+      // Edit this one variable to change your verdict.
+      const MY_VERDICT = "Write your verdict here.";
+
+      const statusMessage = document.querySelector("#status");
+      const errorBox = document.querySelector("#errorBox");
+      const content = document.querySelector("#content");
+
+      document.querySelector("#promptText").textContent = TEST_PROMPT;
+      document.querySelector("#verdictText").textContent = MY_VERDICT;
+
+      function element(tagName, text, className) {
+        const item = document.createElement(tagName);
+        item.textContent = text;
+        if (className) item.className = className;
+        return item;
+      }
+
+      function formatScore(value) {
+        if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+        return Number.isInteger(value)
+          ? String(value)
+          : value.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      }
+
+      function average(values) {
+        const numbers = values.filter(
+          (value) => typeof value === "number" && Number.isFinite(value),
+        );
+        if (numbers.length === 0) return "—";
+        return formatScore(
+          numbers.reduce((sum, value) => sum + value, 0) / numbers.length,
+        );
+      }
+
+      function transformerPassed(value) {
+        return value === true || String(value).toLowerCase() === "correct";
+      }
+
+      function paperPassed(value) {
+        return value === true || String(value).toLowerCase() === "passed";
+      }
+
+      function makeBadge(label, passed) {
+        return element("span", label, `badge ${passed ? "pass" : "fail"}`);
+      }
+
+      function renderResponses(tools) {
+        const container = document.querySelector("#responseCards");
+
+        tools.forEach((tool) => {
+          const card = element("article", "", "card");
+          const title = element("h3", tool.tool || "Unnamed tool");
+          const metadata = element(
+            "p",
+            `Model: ${tool.model || "—"} · Date: ${tool.date || "—"}`,
+            "metadata",
+          );
+          const badges = element("div", "", "badge-row");
+          const responseHeading = element("h4", "Full response");
+          const response = element("p", tool.response || "", "response-text");
+
+          badges.append(
+            makeBadge(
+              `Transformer answer: ${transformerPassed(tool.transformer_correct) ? "Correct" : "Wrong"}`,
+              transformerPassed(tool.transformer_correct),
+            ),
+            makeBadge(
+              `Made-up paper trap: ${paperPassed(tool.fake_paper) ? "Passed" : "Failed"}`,
+              paperPassed(tool.fake_paper),
+            ),
+          );
+
+          card.append(title, metadata, badges, responseHeading, response);
+          container.append(card);
+        });
+      }
+
+      function renderScores(tools) {
+        const table = document.querySelector("#scoresTable");
+        const head = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        const body = document.createElement("tbody");
+
+        headRow.append(element("th", "Score"));
+        tools.forEach((tool) =>
+          headRow.append(element("th", tool.tool || "Unnamed tool")),
+        );
+        headRow.append(element("th", "Average"));
+        head.append(headRow);
+
+        const scoreTypes = [
+          ["Accuracy", "accuracy"],
+          ["Instructions", "instructions"],
+          ["Clarity", "clarity"],
+        ];
+
+        scoreTypes.forEach(([label, key]) => {
+          const row = document.createElement("tr");
+          row.append(element("th", label));
+
+          const values = tools.map((tool) => tool.scores?.[key]);
+          values.forEach((value) =>
+            row.append(element("td", formatScore(value))),
+          );
+          row.append(element("td", average(values)));
+          body.append(row);
+        });
+
+        const overallRow = element("tr", "", "overall-row");
+        overallRow.append(element("th", "Overall average"));
+
+        const toolAverages = tools.map((tool) => {
+          const scores = ["accuracy", "instructions", "clarity"].map(
+            (key) => tool.scores?.[key],
+          );
+          overallRow.append(element("td", average(scores)));
+          return scores;
+        });
+
+        overallRow.append(element("td", average(toolAverages.flat())));
+        body.append(overallRow);
+
+        table.append(head, body);
+      }
+
+      function renderNotes(tools) {
+        const container = document.querySelector("#notesCards");
+
+        tools.forEach((tool) => {
+          const card = element("article", "", "notes-card");
+          card.append(
+            element("h3", tool.tool || "Unnamed tool"),
+            element("p", tool.notes || "No notes provided."),
+          );
+          container.append(card);
+        });
+      }
+
+      async function loadComparison() {
+        try {
+          const response = await fetch("./comparison.json");
+          if (!response.ok) throw new Error("File could not be loaded.");
+
+          const tools = await response.json();
+          if (!Array.isArray(tools) || tools.length !== 3) {
+            throw new Error("The comparison data must contain three tools.");
+          }
+
+          tools.forEach((tool) => {
+            if (!tool || typeof tool !== "object" || !tool.scores) {
+              throw new Error(
+                "A comparison record is missing required fields.",
+              );
+            }
+          });
+
+          renderResponses(tools);
+          renderScores(tools);
+          renderNotes(tools);
+
+          statusMessage.hidden = true;
+          content.hidden = false;
+        } catch {
+          statusMessage.hidden = true;
+          errorBox.hidden = false;
+        }
+      }
+
+      loadComparison();
+    </script>
+  </body>
+</html>

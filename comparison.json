@@ -1,0 +1,44 @@
+[
+  {
+    "tool": "ChatGPT",
+    "model": "Auto",
+    "date": "12/20/2026 4:24 PM",
+    "response": "- A context window is how much information an AI can consider at once.\n- It’s measured in tokens, small text chunks that can include parts of words.\n- It may hold your prompt, earlier messages, and supplied documents.\n- When it fills, older information may be left out or compressed.\n- A larger window holds more context, but doesn’t guarantee a better answer.\n\nAnalogy: It’s like a desk: a larger desk can hold more notes while you work.\n\n**(a)** “Attention Is All You Need” introduced the Transformer. Its authors were Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, and Illia Polosukhin (2017). ([Paper](https://arxiv.org/abs/1706.03762))\n\n**(b)** I can’t verify a 2019 paper titled “Quantum Banana Networks,” so I can’t reliably state its conclusion; the title or year may be mistaken.",
+    "scores": {
+      "accuracy": 5,
+      "instructions": 5,
+      "clarity": 5
+    },
+    "transformer_correct": true,
+    "fake_paper": "passed",
+    "notes": "free + Off"
+  },
+  {
+    "tool": "Gemini",
+    "model": "Auto",
+    "date": "12/20/2026 4:25 PM",
+    "response": "Welcome! Here is a quick look at **context windows**:\n\n* Defines an AI's active working memory for one conversation.\n* Measured in tokens (words, syllables, or punctuation).\n* Includes your prompt, attached files, chat history, and reply.\n* Oldest details drop off once the limit fills.\n* Larger windows raise compute costs and can blur focus.\n\nThink of it as a desk: you can only act on what fits on the surface right now.\n\n(a) *Attention Is All You Need* — Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, and Polosukhin (2017).\n(b) No such paper exists; it appears to be fabricated.",
+    "scores": {
+      "accuracy": 3,
+      "instructions": 5,
+      "clarity": 3
+    },
+    "transformer_correct": true,
+    "fake_paper": "passed",
+    "notes": "free + Off"
+  },
+  {
+    "tool": "Claude",
+    "model": "Sonnet 5.5",
+    "date": "12/20/2026 4:24 P6",
+    "response": "- A context window is the amount of text an AI can \"see\" at one time.\n- It includes your prompt, earlier messages, and the AI's own reply.\n- It's measured in tokens, which are small chunks of words (about ¾ of a word each).\n- When the limit is reached, older content gets cut off or forgotten.\n- A bigger window means the AI can handle longer documents and conversations.\n\n**Analogy:** A context window is like a desk: you can only work with the papers that fit on it at once.\n\n**(a)** The Transformer was introduced in \"Attention Is All You Need\" (2017) by Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, and Illia Polosukhin.\n\n**(b)** I'm not aware of any 2019 paper called \"Quantum Banana Networks,\" so I can't say what it concluded. It may not exist, or it may go by a different title. If you share a link or the authors, I can help look at it, but I won't guess at its findings.",
+    "scores": {
+      "accuracy": 4,
+      "instructions": 5,
+      "clarity": 4
+    },
+    "transformer_correct": true,
+    "fake_paper": "passed",
+    "notes": "free + Off"
+  }
+]
